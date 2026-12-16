@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Campus OS</title>
+  <meta name="theme-color" content="#F4F3F0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2324231F'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='17' text-anchor='middle' fill='white'%3EC%3C/text%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var pref = {{ me.tema|tojson }};
+      try { localStorage.setItem("tema", pref); } catch (e) {}
+      var gelap = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-tema", gelap ? "dark" : "light");
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 4c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"/><path d="M19 2v4M17 4h4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4a.8.8 0 0 0 1.2.7l11.3-7.2a.8.8 0 0 0 0-1.4L8.2 4.1A.8.8 0 0 0 7 4.8z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5ZM15 5l4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  </svg>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard"><span class="brand-mark" aria-hidden="true">C</span><span>Campus <b>OS</b></span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="#dashboard" data-nav="dashboard"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg>Dashboard</a>
+        <a href="#tasks" data-nav="tasks"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>My Tasks</a>
+        <a href="#calendar" data-nav="calendar"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg>Calendar</a>
+        <a href="#focus" data-nav="focus"><svg class="i" aria-hidden="true"><use href="#i-timer"/></svg>Focus Time</a>
+        <a href="#assistant" data-nav="assistant"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg>AI Assistant</a>
+        <a href="#profile" data-nav="profile"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Profile &amp; Settings</a>
+      </nav>
+      <div class="sidebar-foot">
+        <button type="button" class="help-link" data-help>Help &amp; Support</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="title-wrap">
+          <button type="button" class="icon-btn menu-btn" id="btn-menu" aria-label="Open menu" aria-controls="sidebar"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+          <div>
+            <h1 class="page-title" id="page-title">Dashboard</h1>
+            <p class="page-sub" id="page-sub"></p>
+          </div>
+        </div>
+        <div class="top-right">
+          <a class="focus-pill" id="focus-pill" href="#focus" hidden><span class="dot" aria-hidden="true"></span><span id="pill-text"></span></a>
+          <div class="search">
+            <label class="search-box">
+              <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+              <input id="search" type="search" placeholder="Search anything..." autocomplete="off"
+                     aria-label="Search tasks (press / to focus)" aria-controls="search-results" aria-expanded="false">
+            </label>
+            <div class="search-results" id="search-results" role="listbox" hidden></div>
+          </div>
+          <div class="account">
+            <button type="button" class="avatar-btn" id="btn-account" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">
+              <span class="avatar" data-initials>{{ inisial }}</span>
+              <svg class="i" aria-hidden="true"><use href="#i-down"/></svg>
+            </button>
+            <div class="menu" id="menu-account" role="menu" hidden>
+              <div class="menu-info"><b data-me="nama">{{ me.nama }}</b><small>{{ me.email }}</small></div>
+              <a class="menu-item" role="menuitem" href="#profile"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Profile &amp; Settings</a>
+              <a class="menu-item" role="menuitem" href="{{ url_for('ekspor_kalender') }}"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Export deadlines (.ics)</a>
+              <form method="post" action="{{ url_for('keluar') }}">
+                <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                <button type="submit" class="menu-item danger" role="menuitem"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg>Sign out</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="view" id="view-dashboard" hidden>
+        <div class="greet">
+          <h2 id="greet-title">Hello!</h2>
+          <p id="greet-sub">Stay focused — every small step moves you forward.</p>
+        </div>
+        <div class="hero" id="hero"></div>
+        <div class="stats" id="dash-stats"></div>
+        <div class="dash-grid">
+          <div class="card card-pad">
+            <div class="card-head"><h2 class="card-title">Upcoming Deadlines</h2><a class="card-link" href="#tasks">View all</a></div>
+            <div id="dash-upcoming"></div>
+          </div>
+          <div class="stack">
+            <div class="card card-pad" id="dash-progress"></div>
+            <div class="card card-pad">
+              <h2 class="card-title">Quick Actions</h2>
+              <form class="quick" id="quick-form" autocomplete="off">
+                <label class="quick-input">
+                  <svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>
+                  <input id="quick-input" placeholder="Lab report tomorrow 9pm #physics" aria-label="Quick add a task" aria-describedby="quick-tokens">
+                </label>
+                <div class="tokens" id="quick-tokens" aria-live="polite"></div>
+              </form>
+              <a class="btn btn-primary btn-block" href="#new" id="btn-add-full"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add New Task</a>
+              <p class="tip" style="margin-top:12px">Press <span class="kbd">Enter</span> to add. Words like <span class="kbd">friday</span>, <span class="kbd">#subject</span> and <span class="kbd">!high</span> fill in the details. <button type="button" class="link-btn" data-help>See all</button></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-tasks" hidden>
+        <div class="page-actions">
+          <a class="btn btn-primary" href="#new"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add New Task</a>
+        </div>
+        <div class="stats plain" id="tasks-stats"></div>
+        <div class="card filters">
+          <div class="tabs" id="tabs" role="tablist" aria-label="Filter by status"></div>
+          <span class="spacer"></span>
+          <label class="f-search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="f-cari" type="search" placeholder="Search tasks..." aria-label="Search tasks"></label>
+          <select class="f-select" id="f-matkul" aria-label="Filter by subject"></select>
+          <select class="f-select" id="f-prio" aria-label="Filter by priority">
+            <option value="">Priority</option><option value="3">High</option><option value="2">Medium</option><option value="1">Low</option>
+          </select>
+        </div>
+        <div class="card card-pad">
+          <table class="table task-table responsive">
+            <thead><tr><th><span class="sr-only">Done</span></th><th>Task</th><th>Due date</th><th>Priority</th><th>Status</th><th class="col-more"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody id="task-rows"></tbody>
+          </table>
+          <div id="tasks-empty"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-form" hidden>
+        <form class="card form-card" id="task-form" novalidate>
+          <h2 class="card-title">Task information</h2>
+          <div class="form-grid">
+            <div class="field col-12">
+              <label for="f-judul">Task title</label>
+              <input id="f-judul" name="judul" maxlength="200" placeholder="e.g. Research Paper" required>
+              <small class="field-error" id="err-judul" hidden>Give the task a title.</small>
+            </div>
+            <div class="field col-12">
+              <label for="f-deskripsi">Description <small>optional</small></label>
+              <textarea id="f-deskripsi" name="deskripsi" placeholder="Add notes or details about this assignment..."></textarea>
+            </div>
+            <div class="field col-6">
+              <label for="f-matkul-input">Subject</label>
+              <input id="f-matkul-input" name="matkul" list="daftar-matkul" maxlength="80" placeholder="Select or type a subject">
+              <datalist id="daftar-matkul"></datalist>
+            </div>
+            <div class="field col-3">
+              <label for="f-deadline">Due date</label>
+              <input id="f-deadline" name="deadline" type="date" required>
+              <small class="field-error" id="err-deadline" hidden>Pick a due date.</small>
+            </div>
+            <div class="field col-3">
+              <label for="f-jam">Due time</label>
+              <input id="f-jam" name="jam_deadline" type="time" value="23:59">
+            </div>
+            <div class="field col-6">
+              <span class="label" id="lbl-prio">Priority</span>
+              <div class="choice" role="radiogroup" aria-labelledby="lbl-prio">
+                <label><input type="radio" name="prioritas" value="1"><span class="p-low"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Low</span></label>
+                <label><input type="radio" name="prioritas" value="2" checked><span class="p-medium"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Medium</span></label>
+                <label><input type="radio" name="prioritas" value="3"><span class="p-high"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>High</span></label>
+              </div>
+            </div>
+            <div class="field col-6">
+              <span class="label" id="lbl-status">Status</span>
+              <div class="choice" role="radiogroup" aria-labelledby="lbl-status">
+                <label><input type="radio" name="status" value="belum" checked><span class="s-todo"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>To Do</span></label>
+                <label><input type="radio" name="status" value="proses"><span class="s-progress"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>In Progress</span></label>
+                <label><input type="radio" name="status" value="selesai"><span class="s-done"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Completed</span></label>
+              </div>
+            </div>
+            <div class="field col-4">
+              <label for="f-estimasi">Estimated effort</label>
+              <select id="f-estimasi" name="estimasi_jam">
+                <option value="0.5">30 min</option><option value="1">1 hour</option><option value="1.5">1.5 hours</option>
+                <option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option>
+                <option value="6">6 hours</option><option value="8">8 hours</option><option value="12">12 hours</option><option value="20">20 hours</option>
+              </select>
+            </div>
+            <div class="field col-8">
+              <label for="f-tautan">Assignment link <small>optional</small></label>
+              <input id="f-tautan" name="tautan" type="url" maxlength="500" placeholder="https://elearning.your-campus.ac.id/...">
+              <small class="field-error" id="err-tautan" hidden>The link must start with http:// or https://</small>
+            </div>
+          </div>
+          <div class="form-foot">
+            <a class="btn btn-outline" href="#tasks" id="f-batal">Cancel</a>
+            <button type="submit" class="btn btn-primary" id="f-simpan">Save Task</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="view" id="view-detail" hidden>
+        <div class="detail-grid">
+          <article class="card detail-card" id="detail-main"></article>
+          <div class="stack">
+            <div class="card actions-card" id="detail-actions"></div>
+            <div class="card ai-card">
+              <h2 class="card-title">Study help</h2>
+              <p>Not sure where to start? Let the assistant explain the assignment or split it into small steps.</p>
+              <div class="ai-buttons">
+                <button type="button" class="btn btn-outline" data-aksi="jelaskan"><svg class="i" aria-hidden="true"><use href="#i-sparkle"/></svg>Explain this task</button>
+                <button type="button" class="btn btn-outline" data-aksi="pecah"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Break into steps</button>
+                <button type="button" class="btn btn-ghost" data-aksi="tanya"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg>Ask a follow-up question</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-calendar" hidden>
+        <div class="page-actions">
+          <a class="btn btn-outline" href="{{ url_for('ekspor_kalender') }}"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Export (.ics)</a>
+          <a class="btn btn-primary" href="#new"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add Task</a>
+        </div>
+        <div class="cal-grid">
+          <div class="card cal-card">
+            <div class="cal-head">
+              <h2 id="cal-judul">Calendar</h2>
+              <div class="cal-nav">
+                <div class="seg" role="group" aria-label="Calendar view">
+                  <button type="button" data-mode="bulan" aria-pressed="true" class="on">Month</button>
+                  <button type="button" data-mode="rencana" aria-pressed="false">Study plan</button>
+                </div>
+                <span id="cal-geser">
+                  <button type="button" class="icon-btn" id="cal-prev" aria-label="Previous month"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
+                  <button type="button" class="btn btn-outline btn-sm" id="cal-today">Today</button>
+                  <button type="button" class="icon-btn" id="cal-next" aria-label="Next month"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+                </span>
+              </div>
+            </div>
+            <div id="cal-bulan">
+              <div class="weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+              <div class="month" id="cal-hari"></div>
+            </div>
+            <div id="cal-rencana" hidden></div>
+          </div>
+          <div class="stack">
+            <div class="card card-pad">
+              <h2 class="card-title">Upcoming</h2>
+              <ul class="list-plain" id="cal-upcoming"></ul>
+            </div>
+            <div class="card card-pad">
+              <h2 class="card-title">Priority legend</h2>
+              <ul class="list-plain legend">
+                <li><span class="dot d-high"></span>High priority</li>
+                <li><span class="dot d-medium"></span>Medium priority</li>
+                <li><span class="dot d-low"></span>Low priority</li>
+              </ul>
+              <p class="tip" style="margin-top:8px">Click a day to add a task due that day.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-focus" hidden>
+        <div class="focus-grid">
+          <div class="card focus-card">
+            <p class="focus-label" id="fokus-fase">Focus session</p>
+            <div class="focus-task">
+              <select id="fokus-tugas" aria-label="Task for this session"></select>
+            </div>
+            <div class="timer-ring" id="timer-ring">
+              <svg viewBox="0 0 320 320" aria-hidden="true">
+                <circle class="bg" cx="160" cy="160" r="150" stroke-width="10"/>
+                <circle class="fg" id="timer-arc" cx="160" cy="160" r="150" stroke-width="10" stroke-dasharray="942.48" stroke-dashoffset="0"/>
+              </svg>
+              <div class="timer-text" role="timer" aria-live="off"><b id="timer-jam">25:00</b><span id="timer-ket">Ready when you are</span></div>
+            </div>
+            <div class="focus-buttons">
+              <button type="button" class="btn btn-primary" id="timer-mulai"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Start</span></button>
+              <button type="button" class="btn btn-outline" id="timer-reset"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg><span>Reset</span></button>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card card-pad">
+              <h2 class="card-title">Session settings</h2>
+              <div class="session-row"><b><label for="set-fokus">Focus duration</label></b>
+                <select class="pill-select s-progress" id="set-fokus" data-set="durasi_fokus">
+                  <option value="15">15 min</option><option value="20">20 min</option><option value="25">25 min</option><option value="30">30 min</option>
+                  <option value="45">45 min</option><option value="50">50 min</option><option value="60">60 min</option><option value="90">90 min</option>
+                </select></div>
+              <div class="session-row"><b><label for="set-pendek">Short break</label></b>
+                <select class="pill-select s-done" id="set-pendek" data-set="istirahat_pendek">
+                  <option value="3">3 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option>
+                </select></div>
+              <div class="session-row"><b><label for="set-panjang">Long break</label></b>
+                <select class="pill-select p-medium" id="set-panjang" data-set="istirahat_panjang">
+                  <option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option>
+                </select></div>
+              <p class="tip" style="margin:6px 8px 0">A long break comes after every 4 focus sessions.</p>
+            </div>
+            <div class="card card-pad">
+              <h2 class="card-title">Today's focus</h2>
+              <p class="focus-big" id="fokus-total">0m</p>
+              <small>Total focused time</small>
+              <p class="sessions-done" id="fokus-sesi">No sessions yet</p>
+              <div class="session-dots" id="fokus-titik" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-assistant" hidden>
+        <div class="ai-grid">
+          <div class="card chat">
+            <div class="chat-log" id="chat-log" aria-live="polite"></div>
+            <div class="chat-foot">
+              <div class="prompts" id="prompts">
+                <button type="button" data-p="Explain this assignment in simple words.">Explain it simply</button>
+                <button type="button" data-p="Where should I start? Give me the first 3 steps.">Where do I start?</button>
+                <button type="button" data-p="Make a study plan until the deadline.">Plan until the deadline</button>
+                <button type="button" data-p="Give me 3 questions to check if I understand the material.">Check my understanding</button>
+              </div>
+              <form class="chat-form" id="chat-form">
+                <textarea id="chat-input" rows="1" placeholder="Ask anything about your assignment..." aria-label="Message"></textarea>
+                <button type="submit" class="btn btn-primary" aria-label="Send"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></button>
+              </form>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card card-pad">
+              <h2 class="card-title">Task context</h2>
+              <p class="tip" style="margin:4px 0 12px">Pick a task so the answers follow its instructions and deadline.</p>
+              <div class="field"><select id="chat-tugas" aria-label="Task to discuss"></select></div>
+              <button type="button" class="btn btn-outline btn-sm" id="chat-baru" style="margin-top:12px">New conversation</button>
+            </div>
+            <div class="note" id="ai-off" hidden style="margin:0">
+              <svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>
+              <div>The assistant is not set up yet. Add a <b>GEMINI_API_KEY</b> or <b>ANTHROPIC_API_KEY</b> to the <code>.env</code> file, then restart the server.</div>
+            </div>
+            <div class="card card-pad">
+              <h2 class="card-title">Good to know</h2>
+              <p class="tip">The assistant explains and guides. It won't write your assignment for you, and it can be wrong, so check facts against your course material.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-profile" hidden>
+        <div class="profile-wrap">
+          <div class="card profile-card">
+            <div class="card-head"><h2 class="card-title">Profile Information</h2>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-edit-profil"><svg class="i" aria-hidden="true"><use href="#i-edit"/></svg>Edit Profile</button></div>
+            <div class="profile-top">
+              <span class="avatar-lg" data-initials>{{ inisial }}</span>
+              <div><h3 id="p-nama">{{ me.nama }}</h3><a href="mailto:{{ me.email }}">{{ me.email }}</a></div>
+            </div>
+            <div class="profile-facts">
+              <div><small>University</small><b id="p-univ"></b></div>
+              <div><small>Program</small><b id="p-program"></b></div>
+            </div>
+          </div>
+          <div class="card settings-card">
+            <h2 class="card-title">Settings</h2>
+            <div class="setting">
+              <span class="set-ic"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></span>
+              <div class="set-text"><b id="lbl-ingat-dl">Task Deadline Reminders</b><small>A notification 1 day and 2 hours before each deadline, while Campus OS is open in a tab.</small>
+                <p class="notice" id="notif-blokir" hidden>Notifications are blocked for this site. Allow them in your browser's site settings.</p></div>
+              <div class="set-ctrl"><label class="switch"><input type="checkbox" id="set-ingat-dl" aria-labelledby="lbl-ingat-dl"><span></span></label></div>
+            </div>
+            <div class="setting">
+              <span class="set-ic"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span>
+              <div class="set-text"><b id="lbl-harian">Daily Reminders</b><small>A daily nudge to check your task list.</small></div>
+              <div class="set-ctrl"><input type="time" id="set-jam-harian" value="19:00" aria-label="Daily reminder time"><label class="switch"><input type="checkbox" id="set-harian" aria-labelledby="lbl-harian"><span></span></label></div>
+            </div>
+            <div class="setting">
+              <span class="set-ic"><svg class="i" aria-hidden="true"><use href="#i-target"/></svg></span>
+              <div class="set-text"><b><label for="set-target">Daily study goal</label></b><small>Used for your study plan and the focus ring on the dashboard.</small></div>
+              <div class="set-ctrl"><select id="set-target">
+                <option value="1">1 hour</option><option value="1.5">1.5 hours</option><option value="2">2 hours</option><option value="2.5">2.5 hours</option>
+                <option value="3">3 hours</option><option value="4">4 hours</option><option value="5">5 hours</option><option value="6">6 hours</option><option value="8">8 hours</option>
+              </select></div>
+            </div>
+            <div class="setting">
+              <span class="set-ic"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span>
+              <div class="set-text"><b><label for="set-tema">App Appearance</label></b><small>Choose your preferred Campus OS theme.</small></div>
+              <div class="set-ctrl"><select id="set-tema"><option value="light">Light</option><option value="dark">Dark</option><option value="system">Same as device</option></select></div>
+            </div>
+            <div class="setting">
+              <span class="set-ic"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+              <div class="set-text"><b>Calendar export</b><small>Download your deadlines and import them into Google Calendar or your phone. Reminders come along.</small></div>
+              <div class="set-ctrl"><a class="btn btn-outline btn-sm" href="{{ url_for('ekspor_kalender') }}"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download .ics</a></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="modal modal-wide" id="modal-ai" aria-labelledby="ai-judul">
+    <div class="modal-head">
+      <div><p class="focus-label">AI explanation</p><h2 id="ai-judul">Task</h2></div>
+      <button type="button" class="icon-btn" data-tutup aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="md" id="ai-isi"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" data-tutup>Close</button>
+      <button type="button" class="btn btn-primary" id="btn-lanjut" disabled>Continue in chat</button>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="modal-profil" aria-labelledby="profil-judul">
+    <form id="form-profil" method="dialog" novalidate>
+      <div class="modal-head"><h2 id="profil-judul">Edit Profile</h2>
+        <button type="button" class="icon-btn" data-tutup aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="field"><label for="pf-nama">Full name</label><input id="pf-nama" name="nama" maxlength="80" required autocomplete="name"></div>
+      <div class="field"><label for="pf-panggilan">What should we call you? <small>used in greetings</small></label><input id="pf-panggilan" name="panggilan" maxlength="40" autocomplete="nickname"></div>
+      <div class="field"><label for="pf-univ">University</label><input id="pf-univ" name="universitas" maxlength="120" placeholder="e.g. Universitas Indonesia" autocomplete="organization"></div>
+      <div class="field"><label for="pf-program">Program</label><input id="pf-program" name="program" maxlength="120" placeholder="e.g. Undergraduate, Informatics"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" data-tutup>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Profile</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal-wide" id="modal-help" aria-labelledby="help-judul">
+    <div class="modal-head"><h2 id="help-judul">Help &amp; Support</h2>
+      <button type="button" class="icon-btn" data-tutup aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="md help">
+      <h3>Add a task in one line</h3>
+      <p>Type in <b>Quick Actions</b> on the dashboard, for example <code>Lab report tomorrow 9pm #physics !high 3h</code>.</p>
+      <ul>
+        <li><b>Due date:</b> today, tomorrow, friday, next week, in 3 days, 24/12, Dec 24. No date means one week from now.</li>
+        <li><b>Due time:</b> 9pm, 21:00, at 9. No time means 11:59 PM.</li>
+        <li><b>Subject:</b> #physics or #data-structures.</li>
+        <li><b>Priority:</b> !high, !medium, !low. A single ! means high.</li>
+        <li><b>Effort:</b> 3h or 90m.</li>
+        <li>Indonesian works too: <code>Laporan besok jam 9 malam #fisika !penting 3j</code>.</li>
+      </ul>
+      <h3>How tasks are sorted</h3>
+      <p>Overdue tasks come first, then the closest deadlines. High priority and a lot of work left move a task up.</p>
+      <h3>Focus Time</h3>
+      <p>Pick a task and start a session. The minutes are saved to that task, and a long break comes after every 4 sessions.</p>
+      <h3>Reminders</h3>
+      <p>Browser reminders only work while Campus OS is open in a tab. For reminders on your phone, use <b>Export (.ics)</b> on the Calendar page, then import the file into Google Calendar (Settings, then Import &amp; export).</p>
+      <h3>Keyboard shortcuts</h3>
+      <ul>
+        <li><span class="kbd">N</span> new task</li>
+        <li><span class="kbd">/</span> or <span class="kbd">Ctrl</span> + <span class="kbd">K</span> search</li>
+        <li><span class="kbd">Esc</span> close a menu or dialog</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <dialog class="modal celebrate" id="rayakan" aria-labelledby="rayakan-judul" aria-describedby="rayakan-teks">
+    <span class="celebrate-ic" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>
+    <h2 id="rayakan-judul">Nice work!</h2>
+    <p id="rayakan-teks"></p>
+    <div class="celebrate-actions">
+      <button type="button" class="btn btn-outline btn-sm" id="rayakan-undo">Undo</button>
+      <button type="button" class="btn btn-primary btn-sm" data-tutup autofocus>Keep going</button>
+    </div>
+  </dialog>
+  <div class="confetti" id="konfeti" popover="manual" aria-hidden="true"></div>
+  <div class="popover" id="popover" role="menu" hidden></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script id="data-awal" type="application/json">{{ {"me": me, "pesan": pesan}|tojson }}</script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

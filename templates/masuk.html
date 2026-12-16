@@ -1,0 +1,42 @@
+{% extends "auth_base.html" %}
+{% block judul %}Sign in | Campus OS{% endblock %}
+{% block kiri %}
+<h1>Make your academic <span>life more organized.</span></h1>
+<p>Manage assignments, track deadlines, and stay on top of your study journey — all in one place.</p>
+<div class="preview" aria-hidden="true">
+  <h2>My Tasks</h2>
+  <div class="preview-row"><span class="tick"><svg class="i"><use href="#i-check"/></svg></span><div><b>Research Paper</b><small>International Law</small></div><span class="badge p-high">High</span></div>
+  <div class="preview-row"><span class="tick"><svg class="i"><use href="#i-check"/></svg></span><div><b>Group Presentation</b><small>Business • Marketing</small></div><span class="badge p-medium">Medium</span></div>
+  <div class="preview-row"><span class="tick"><svg class="i"><use href="#i-check"/></svg></span><div><b>Final Report</b><small>Computer Science</small></div><span class="badge p-low">Low</span></div>
+</div>
+{% endblock %}
+{% block kepala %}
+<h1 class="auth-title">Welcome back</h1>
+<p class="auth-lede">Sign in to continue to Campus OS</p>
+{% endblock %}
+{% block isi %}
+<form method="post" class="auth-form" novalidate>
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <div class="field{% if errors.email %} err{% endif %}">
+    <label for="email">Email address</label>
+    <input id="email" type="email" name="email" value="{{ email }}" autocomplete="email" required placeholder="you@university.ac.id"
+           {% if not email %}autofocus{% endif %}{% if errors.email %} aria-invalid="true" aria-describedby="err-email"{% endif %}>
+    {% if errors.email %}<small class="field-error" id="err-email">{{ errors.email }}</small>{% endif %}
+  </div>
+  <div class="field{% if errors.password %} err{% endif %}">
+    <label for="password">Password</label>
+    <div class="pw">
+      <input id="password" type="password" name="password" autocomplete="current-password" required placeholder="Enter your password"
+             {% if email %}autofocus{% endif %}{% if errors.password %} aria-invalid="true" aria-describedby="err-password"{% endif %}>
+      <button type="button" class="pw-toggle" aria-label="Show password">Show</button>
+    </div>
+    {% if errors.password %}<small class="field-error" id="err-password">{{ errors.password }}</small>{% endif %}
+  </div>
+  <div class="row-between">
+    <label class="check"><input type="checkbox" name="ingat" value="1">Remember me</label>
+    <a class="link-strong" href="{{ url_for('lupa_password', email=email) if email else url_for('lupa_password') }}">Forgot password?</a>
+  </div>
+  <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+</form>
+<p class="auth-alt">Don't have an account?<a href="{{ url_for('daftar') }}">Create account</a></p>
+{% endblock %}
