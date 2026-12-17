@@ -77,7 +77,7 @@ function parseCepat(teks, opsi = {}) {
   const sekarang = opsi.sekarang || new Date();
   const h0 = new Date(sekarang);
   h0.setHours(0, 0, 0, 0);
-  let s = ` ${teks} `;
+  let s = ` ${teks.replace(/[,;]/g, " $& ")} `; // space out commas so "Rabu," and "!medium," still match
   const hasil = { judul: "", matkul: "", deadline: null, jam_deadline: "23:59", deadlineOtomatis: false, prioritas: 2, estimasi_jam: 2 };
   let adaJam = false;
   const potong = (re, fn) => {
@@ -165,7 +165,7 @@ function parseCepat(teks, opsi = {}) {
     }
   }
 
-  let judul = s.replace(/\s+/g, " ").trim();
+  let judul = s.split(/[,;]/).map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean).join(", ");
   const sambung = /(?:^|\s)(?:dl|deadline|due|by|on|at|before|this|next|in|sebelum|sblm|pada|untuk|utk|tgl|tanggal)$/i;
   for (let i = 0; i < 3; i++) judul = judul.replace(sambung, "").replace(/[,;:–-]+$/, "").trim();
   judul = judul.replace(/^(?:due|deadline|dl)\b[\s:–-]*/i, "").trim();
@@ -417,7 +417,7 @@ function renderToken() {
   box.innerHTML = [
     `<span class="token"><em>Due</em>${tglHari(p.deadline)}${p.jam_deadline !== "23:59" ? `, ${jam12(p.jam_deadline)}` : ""}${p.deadlineOtomatis ? " (default)" : ""}</span>`,
     p.matkul ? `<span class="token"><em>Subject</em>${esc(p.matkul)}</span>` : "",
-    p.prioritas !== 2 ? `<span class="token"><em>Priority</em>${PRIO[p.prioritas].label}</span>` : "",
+    `<span class="token"><em>Priority</em>${PRIO[p.prioritas].label}</span>`,
     `<span class="token"><em>Effort</em>${fmtJam(p.estimasi_jam)}</span>`,
   ].join("");
 }
