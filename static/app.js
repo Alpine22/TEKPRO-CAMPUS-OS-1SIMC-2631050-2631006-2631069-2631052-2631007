@@ -105,6 +105,7 @@ function parseCepat(teks, opsi = {}) {
   potong(/\s#([\p{L}\p{N}_-]+)/u, (m) => { hasil.matkul = rapikanMatkul(m[1], opsi.matkul || []); });
   potong(/\s!(!*)(high|tinggi|penting|urgent|medium|med|sedang|low|rendah|santai)?(?=\s)/i, (m) => {
     const w = (m[2] || "").toLowerCase();
+    hasil.prioritasDiketik = true;
     hasil.prioritas = ["low", "rendah", "santai"].includes(w) ? 1 : ["medium", "med", "sedang"].includes(w) ? 2 : 3;
   });
   potong(/\s(\d+(?:[.,]\d+)?)\s?(?:h|hr|hrs|hour|hours|j|jam)(?=\s)/i, (m) => {
@@ -417,7 +418,7 @@ function renderToken() {
   box.innerHTML = [
     `<span class="token"><em>Due</em>${tglHari(p.deadline)}${p.jam_deadline !== "23:59" ? `, ${jam12(p.jam_deadline)}` : ""}${p.deadlineOtomatis ? " (default)" : ""}</span>`,
     p.matkul ? `<span class="token"><em>Subject</em>${esc(p.matkul)}</span>` : "",
-    `<span class="token"><em>Priority</em>${PRIO[p.prioritas].label}</span>`,
+    p.prioritasDiketik ? `<span class="token"><em>Priority</em>${PRIO[p.prioritas].label}</span>` : "",
     `<span class="token"><em>Effort</em>${fmtJam(p.estimasi_jam)}</span>`,
   ].join("");
 }
